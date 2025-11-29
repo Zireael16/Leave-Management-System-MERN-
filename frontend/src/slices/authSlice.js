@@ -1,6 +1,13 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import axios from 'axios';
 
+// ------------------------------------------------------------------
+// ⚠️ REPLACE THIS STRING WITH YOUR RENDER BACKEND URL
+// Example: const API_URL = 'https://my-app-backend.onrender.com/api/auth/';
+// Make sure to keep the /api/auth/ part at the end!
+// ------------------------------------------------------------------
+const API_URL = 'https://leave-management-system-mern.onrender.com/api/auth/'; 
+
 // Get user from localStorage
 const user = JSON.parse(localStorage.getItem('user'));
 
@@ -15,7 +22,8 @@ const initialState = {
 // Register user
 export const register = createAsyncThunk('auth/register', async (user, thunkAPI) => {
   try {
-    const response = await axios.post('/api/auth/register', user);
+    // We use the full API_URL now
+    const response = await axios.post(API_URL + 'register', user);
     if (response.data) {
       localStorage.setItem('user', JSON.stringify(response.data));
     }
@@ -29,7 +37,7 @@ export const register = createAsyncThunk('auth/register', async (user, thunkAPI)
 // Login user
 export const login = createAsyncThunk('auth/login', async (user, thunkAPI) => {
   try {
-    const response = await axios.post('/api/auth/login', user);
+    const response = await axios.post(API_URL + 'login', user);
     if (response.data) {
       localStorage.setItem('user', JSON.stringify(response.data));
     }

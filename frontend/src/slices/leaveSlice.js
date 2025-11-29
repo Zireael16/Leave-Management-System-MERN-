@@ -1,9 +1,15 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import axios from 'axios';
 
+// ------------------------------------------------------------------
+// ⚠️ REPLACE WITH YOUR RENDER URL
+// Example: const API_URL = 'https://my-app-backend.onrender.com/api/leaves/';
+// Make sure to keep the /api/leaves/ part at the end!
+// ------------------------------------------------------------------
+const API_URL = 'https://leave-management-system-mern.onrender.com/api/leaves/';
 const initialState = {
   leaves: [],
-  balance: null, // Will store { sickLeave: 10, casualLeave: 5... }
+  balance: null, 
   isError: false,
   isSuccess: false,
   isLoading: false,
@@ -20,7 +26,8 @@ const getConfig = (thunkAPI) => {
 export const createLeave = createAsyncThunk('leaves/create', async (leaveData, thunkAPI) => {
   try {
     const config = getConfig(thunkAPI);
-    const response = await axios.post('/api/leaves', leaveData, config);
+    // Remove the leading slash since API_URL has it
+    const response = await axios.post(API_URL, leaveData, config); 
     return response.data;
   } catch (error) {
     const message = error.response?.data?.message || error.message;
@@ -32,18 +39,18 @@ export const createLeave = createAsyncThunk('leaves/create', async (leaveData, t
 export const getMyLeaves = createAsyncThunk('leaves/getMy', async (_, thunkAPI) => {
   try {
     const config = getConfig(thunkAPI);
-    const response = await axios.get('/api/leaves/my-requests', config);
+    const response = await axios.get(API_URL + 'my-requests', config);
     return response.data;
   } catch (error) {
     return thunkAPI.rejectWithValue(error.response?.data?.message);
   }
 });
 
-// NEW: Get User Balance (Fixes the bug)
+// Get User Balance
 export const getUserBalance = createAsyncThunk('leaves/getBalance', async (_, thunkAPI) => {
   try {
     const config = getConfig(thunkAPI);
-    const response = await axios.get('/api/leaves/balance', config);
+    const response = await axios.get(API_URL + 'balance', config);
     return response.data;
   } catch (error) {
     return thunkAPI.rejectWithValue(error.response?.data?.message);
@@ -54,7 +61,7 @@ export const getUserBalance = createAsyncThunk('leaves/getBalance', async (_, th
 export const getAllLeaves = createAsyncThunk('leaves/getAll', async (_, thunkAPI) => {
   try {
     const config = getConfig(thunkAPI);
-    const response = await axios.get('/api/leaves/all', config);
+    const response = await axios.get(API_URL + 'all', config);
     return response.data;
   } catch (error) {
     return thunkAPI.rejectWithValue(error.response?.data?.message);
@@ -65,7 +72,7 @@ export const getAllLeaves = createAsyncThunk('leaves/getAll', async (_, thunkAPI
 export const updateLeaveStatus = createAsyncThunk('leaves/updateStatus', async ({ id, status }, thunkAPI) => {
     try {
       const config = getConfig(thunkAPI);
-      const response = await axios.put(`/api/leaves/${id}/status`, { status }, config);
+      const response = await axios.put(API_URL + id + '/status', { status }, config);
       return response.data;
     } catch (error) {
       return thunkAPI.rejectWithValue(error.response?.data?.message);
@@ -108,7 +115,6 @@ export const leaveSlice = createSlice({
             leave._id === action.payload._id ? action.payload : leave
           );
       })
-      // Handle the new Balance Fetch
       .addCase(getUserBalance.fulfilled, (state, action) => {
         state.balance = action.payload;
       });
